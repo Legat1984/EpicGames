@@ -24,7 +24,7 @@ export const SocketProvider = ({ children }) => {
   useEffect(() => {
     // Создаем соединение с сервером
     const newSocket = io(SERVER_URL, {
-      withCredentials: true,
+      withCredentials: false,
       transports: ['websocket', 'polling'],
       // Добавляем таймауты и другие настройки для лучшей стабильности
       timeout: 20000,
