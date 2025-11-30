@@ -4,10 +4,7 @@ import io from 'socket.io-client';
 const SocketContext = createContext();
 
 // Подключение к серверу (адрес сервера можно изменить при необходимости)
-const SERVER_URL = process.env.REACT_APP_SERVER_URL ||
-  (process.env.REACT_APP_API_URL ?
-    process.env.REACT_APP_API_URL.replace('/api', '') :
-    'http://localhost:5000');
+const SERVER_URL = process.env.REACT_APP_SERVER_URL;
 
 export const useSocket = () => {
   const context = useContext(SocketContext);
