@@ -4,7 +4,10 @@ import io from 'socket.io-client';
 const SocketContext = createContext();
 
 // Подключение к серверу (адрес сервера можно изменить при необходимости)
-const SERVER_URL = process.env.REACT_APP_SERVER_URL || 'http://localhost:5000';
+const SERVER_URL = process.env.REACT_APP_SERVER_URL ||
+  (process.env.REACT_APP_API_URL ?
+    process.env.REACT_APP_API_URL.replace('/api', '') :
+    'http://localhost:5000');
 
 export const useSocket = () => {
   const context = useContext(SocketContext);
@@ -22,7 +25,13 @@ export const SocketProvider = ({ children }) => {
     // Создаем соединение с сервером
     const newSocket = io(SERVER_URL, {
       withCredentials: true,
-      transports: ['websocket', 'polling']
+      transports: ['websocket', 'polling'],
+      // Добавляем таймауты и другие настройки для лучшей стабильности
+      timeout: 20000,
+      reconnection: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000
     });
 
     newSocket.on('connect', () => {
@@ -35,8 +44,22 @@ export const SocketProvider = ({ children }) => {
       setIsConnected(false);
     });
 
+    newSocket.on('reconnect', (attemptNumber) => {
+      console.log('Переподключение к серверу:', attemptNumber);
+      setIsConnected(true);
+    });
+
     newSocket.on('connect_error', (error) => {
       console.error('Ошибка подключения:', error);
+      setIsConnected(false);
+    });
+
+    newSocket.on('reconnect_error', (error) => {
+      console.error('Ошибка переподключения:', error);
+    });
+
+    newSocket.on('reconnect_failed', () => {
+      console.error('Не удалось переподключиться к серверу');
       setIsConnected(false);
     });
 
