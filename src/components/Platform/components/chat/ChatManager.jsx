@@ -23,14 +23,19 @@ const ChatManager = ({ theme }) => {
       try {
         const roomsData = await getRooms();
         console.log(roomsData)
-        setRooms(roomsData);
+
+        // Убедимся, что roomsData - это массив
+        const roomsArray = Array.isArray(roomsData) ? roomsData : [];
+        setRooms(roomsArray);
 
         // Устанавливаем первую комнату как активную
-        if (roomsData.length > 0 && !activeChat) {
-          setActiveChat(roomsData[0]._id);
+        if (roomsArray.length > 0 && !activeChat) {
+          setActiveChat(roomsArray[0]._id);
         }
       } catch (error) {
         console.error('Ошибка при загрузке комнат:', error);
+        // Устанавливаем пустой массив в случае ошибки
+        setRooms([]);
       } finally {
         setLoading(false);
       }
@@ -45,9 +50,11 @@ const ChatManager = ({ theme }) => {
       const fetchMessages = async () => {
         try {
           const roomMessages = await getRoomMessages(activeChat);
+          // Убедимся, что roomMessages - это массив
+          const messagesArray = Array.isArray(roomMessages) ? roomMessages : [];
           setMessages(prev => ({
             ...prev,
-            [activeChat]: roomMessages.map(msg => ({
+            [activeChat]: messagesArray.map(msg => ({
               ...msg,
               id: msg._id,
               isOwn: msg.user._id === user?._id,
@@ -84,9 +91,11 @@ const ChatManager = ({ theme }) => {
       // Обработка загрузки сообщений при присоединении к комнате
       const handleLoadMessages = (data) => {
         if (data.roomId === activeChat) {
+          // Убедимся, что data.messages - это массив
+          const messagesArray = Array.isArray(data.messages) ? data.messages : [];
           setMessages(prev => ({
             ...prev,
-            [activeChat]: data.messages.map(msg => ({
+            [activeChat]: messagesArray.map(msg => ({
               ...msg,
               id: msg._id,
               isOwn: msg.user._id === user?._id,
@@ -159,13 +168,13 @@ const ChatManager = ({ theme }) => {
   };
 
   // Форматируем комнаты для отображения в интерфейсе
-  const formattedRooms = rooms.map(room => ({
+  const formattedRooms = Array.isArray(rooms) ? rooms.map(room => ({
     id: room._id,
     name: room.name,
     lastMessage: room.lastMessage,
     lastMessageAt: room.lastMessageAt ? new Date(room.lastMessageAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '',
     participants: room.participants
-  }));
+  })) : [];
 
   return (
     <>

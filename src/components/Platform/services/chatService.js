@@ -2,7 +2,6 @@ import axios from 'axios';
 
 // Базовый URL для API (можно изменить при необходимости)
 const API_BASE_URL = process.env.REACT_APP_API_URL;
-console.log(API_BASE_URL)
 
 // Получить все комнаты
 export const getRooms = async () => {
@@ -23,7 +22,7 @@ export const getRooms = async () => {
 // Получить сообщения комнаты
 export const getRoomMessages = async (roomId) => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/chat/rooms/${roomId}/messages`, {
+    const response = await axios.get(`${API_BASE_URL}/api/chat/rooms/${roomId}/messages`, {
       withCredentials: true,
       headers: {
         'Content-Type': 'application/json',
@@ -39,7 +38,7 @@ export const getRoomMessages = async (roomId) => {
 // Отправить сообщение (резервный вариант через API, если socket не работает)
 export const sendMessage = async (roomId, text) => {
   try {
-    const response = await axios.post(`${API_BASE_URL}/chat/messages`, {
+    const response = await axios.post(`${API_BASE_URL}/api/chat/messages`, {
       roomId,
       text
     }, {
