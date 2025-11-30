@@ -1,12 +1,12 @@
 import axios from 'axios';
 
 // Базовый URL для API (можно изменить при необходимости)
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 // Получить все комнаты
 export const getRooms = async () => {
   try {
-    const response = await axios.get(`${API_BASE_URL}/chat/rooms`, {
+    const response = await axios.get(`${API_BASE_URL}/api/chat/rooms`, {
       withCredentials: true,
       headers: {
         'Content-Type': 'application/json',
