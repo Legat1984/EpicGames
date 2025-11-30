@@ -10,6 +10,7 @@ export const getRooms = async () => {
       withCredentials: true,
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
       }
     });
     return response.data;
@@ -26,6 +27,7 @@ export const getRoomMessages = async (roomId) => {
       withCredentials: true,
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
       }
     });
     return response.data;
@@ -45,6 +47,7 @@ export const sendMessage = async (roomId, text) => {
       withCredentials: true,
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
       }
     });
     return response.data;
