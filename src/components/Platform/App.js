@@ -6,6 +6,8 @@ import { UserContext } from '../../contexts/UserContext';
 import { ThemeProvider } from 'styled-components';
 import { ThemeContext, darkTheme, lightTheme } from './contexts/ThemeContext';
 import { GamesProvider } from './contexts/GamesContext';
+import { SocketProvider } from './contexts/SocketContext';
+
 import GlobalStyle from '../../style/GlobalStyle';
 import ErrorBoundary from '../../components/ErrorBoundary';
 
@@ -74,7 +76,7 @@ const App = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(() => {
-  const savedTheme = localStorage.getItem('theme');
+    const savedTheme = localStorage.getItem('theme');
     if (savedTheme) {
       const parsedTheme = JSON.parse(savedTheme);
       return parsedTheme;
@@ -223,40 +225,42 @@ const App = () => {
   return (
     <ThemeContext.Provider value={{ theme: currentTheme, setTheme: setCurrentTheme }}>
       <ThemeProvider theme={currentTheme}>
-        <GamesProvider>
-          <GlobalStyle />
-          <ErrorBoundary>
-            <Container>
-              <Header
-                theme={currentTheme}
-                toggleTheme={toggleTheme}
-                setShowMobileMenu={setShowMobileMenu}
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-                onSettingsClick={() => setActiveTab('settings')}
-                setSelectedGame={setSelectedGame}
-                onLogout={logout}
-              />
+        <SocketProvider>
+          <GamesProvider>
+            <GlobalStyle />
+            <ErrorBoundary>
+              <Container>
+                <Header
+                  theme={currentTheme}
+                  toggleTheme={toggleTheme}
+                  setShowMobileMenu={setShowMobileMenu}
+                  activeTab={activeTab}
+                  onTabChange={setActiveTab}
+                  onSettingsClick={() => setActiveTab('settings')}
+                  setSelectedGame={setSelectedGame}
+                  onLogout={logout}
+                />
 
-              <Main>
-                {renderContent()}
-              </Main>
+                <Main>
+                  {renderContent()}
+                </Main>
 
-              <ChatManager theme={currentTheme} />
+                <ChatManager theme={currentTheme} />
 
-              <MobileMenu
-                showMobileMenu={showMobileMenu}
-                setShowMobileMenu={setShowMobileMenu}
-                theme={currentTheme}
-                menuItems={menuItems}
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-                onLogout={logout}
-                setSelectedGame={setSelectedGame}
-              />
-            </Container>
-          </ErrorBoundary>
-        </GamesProvider>
+                <MobileMenu
+                  showMobileMenu={showMobileMenu}
+                  setShowMobileMenu={setShowMobileMenu}
+                  theme={currentTheme}
+                  menuItems={menuItems}
+                  activeTab={activeTab}
+                  onTabChange={setActiveTab}
+                  onLogout={logout}
+                  setSelectedGame={setSelectedGame}
+                />
+              </Container>
+            </ErrorBoundary>
+          </GamesProvider>
+        </SocketProvider>
       </ThemeProvider>
     </ThemeContext.Provider>
   );

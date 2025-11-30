@@ -1,0 +1,55 @@
+import axios from 'axios';
+
+// Базовый URL для API (можно изменить при необходимости)
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+
+// Получить все комнаты
+export const getRooms = async () => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/chat/rooms`, {
+      withCredentials: true,
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Ошибка при получении комнат:', error);
+    throw error;
+  }
+};
+
+// Получить сообщения комнаты
+export const getRoomMessages = async (roomId) => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/chat/rooms/${roomId}/messages`, {
+      withCredentials: true,
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error(`Ошибка при получении сообщений комнаты ${roomId}:`, error);
+    throw error;
+  }
+};
+
+// Отправить сообщение (резервный вариант через API, если socket не работает)
+export const sendMessage = async (roomId, text) => {
+  try {
+    const response = await axios.post(`${API_BASE_URL}/chat/messages`, {
+      roomId,
+      text
+    }, {
+      withCredentials: true,
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Ошибка при отправке сообщения:', error);
+    throw error;
+  }
+};

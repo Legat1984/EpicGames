@@ -49,7 +49,7 @@ const ChatTab = styled(({ active, ...props }) => <button {...props} />)`
   color: ${props => props.active ? props.theme.text : props.theme.textSecondary};
   border-bottom: ${props => props.active ? `2px solid ${props.theme.primary}` : 'none'};
   font-weight: 500;
-  
+
   &:hover {
     color: ${props => props.theme.text};
   }
@@ -68,7 +68,7 @@ const Message = styled(({ isOwn, ...props }) => <div {...props} />)`
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
-  
+
   ${props => props.isOwn && css`
     flex-direction: row-reverse;
   `}
@@ -87,11 +87,11 @@ const MessageContent = styled(({ isOwn, ...props }) => <div {...props} />)`
   padding: 0.75rem;
   border-radius: 12px;
   max-width: 80%;
-  
+
   ${props => props.isOwn && css`
     border-bottom-right-radius: 4px;
   `}
-  
+
   ${props => !props.isOwn && css`
     border-bottom-left-radius: 4px;
   `}
@@ -133,17 +133,20 @@ const ChatSendButton = styled.button`
   justify-content: center;
 `;
 
-const ChatWindow = ({ 
-  isChatOpen, 
-  toggleChat, 
-  activeChat, 
-  setActiveChat, 
-  messages, 
-  message, 
-  setMessage, 
+const ChatWindow = ({
+  isChatOpen,
+  toggleChat,
+  activeChat,
+  setActiveChat,
+  messages,
+  message,
+  setMessage,
   sendMessage,
   isMobile,
-  theme 
+  theme,
+  rooms = [],
+  loading = false,
+  isConnected = false
 }) => {
   const chatEndRef = useRef(null);
 
@@ -158,7 +161,7 @@ const ChatWindow = ({
     } else {
       document.body.style.overflow = 'auto';
     }
-    
+
     return () => {
       document.body.style.overflow = 'auto';
     };
@@ -177,42 +180,59 @@ const ChatWindow = ({
         theme={theme}
       >
         <ChatHeader>
-          <h3>Чат</h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h3>Чат</h3>
+            <div style={{ fontSize: '12px', opacity: 0.8 }}>
+              {isConnected ? '● Онлайн' : '○ Оффлайн'}
+            </div>
+          </div>
           <CloseButton onClick={toggleChat} />
         </ChatHeader>
 
-        <ChatTabs>
-          <ChatTab
-            active={activeChat === 'general'}
-            onClick={() => setActiveChat('general')}
-            theme={theme}
-          >
-            <Users size={16} /> Общий
-          </ChatTab>
-          <ChatTab
-            active={activeChat === 'room1'}
-            onClick={() => setActiveChat('room1')}
-            theme={theme}
-          >
-            <Gamepad2 size={16} /> Комната 1
-          </ChatTab>
-        </ChatTabs>
+        {loading ? (
+          <div style={{ padding: '20px', textAlign: 'center' }}>
+            Загрузка комнат...
+          </div>
+        ) : (
+          <>
+            <ChatTabs>
+              {rooms.map(room => (
+                <ChatTab
+                  key={room.id}
+                  active={activeChat === room.id}
+                  onClick={() => setActiveChat(room.id)}
+                  theme={theme}
+                >
+                  <Users size={16} /> {room.name}
+                </ChatTab>
+              ))}
+            </ChatTabs>
 
-        <ChatMessages>
-          {messages[activeChat]?.map(msg => (
-            <Message key={msg.id} isOwn={msg.isOwn}>
-              <MessageAvatar src={msg.avatar} alt={msg.user} />
-              <MessageContent isOwn={msg.isOwn}>
-                <div>{msg.text}</div>
-                <MessageInfo>
-                  <span>{msg.user}</span>
-                  <span>{msg.time}</span>
-                </MessageInfo>
-              </MessageContent>
-            </Message>
-          ))}
-          <div ref={chatEndRef} />
-        </ChatMessages>
+            <ChatMessages>
+              {messages[activeChat]?.map(msg => (
+                <Message key={msg.id} isOwn={msg.isOwn}>
+                  <MessageAvatar
+                    src={msg.user?.avatar || 'https://placehold.co/32x32'}
+                    alt={msg.user?.username || msg.user}
+                  />
+                  <MessageContent isOwn={msg.isOwn}>
+                    <div>{msg.text}</div>
+                    <MessageInfo>
+                      <span>{msg.user?.username || msg.user}</span>
+                      <span>{msg.time}</span>
+                    </MessageInfo>
+                  </MessageContent>
+                </Message>
+              ))}
+              {(!messages[activeChat] || messages[activeChat].length === 0) && (
+                <div style={{ textAlign: 'center', padding: '20px', color: theme.textSecondary }}>
+                  Нет сообщений в этой комнате
+                </div>
+              )}
+              <div ref={chatEndRef} />
+            </ChatMessages>
+          </>
+        )}
 
         <ChatInput>
           <ChatInputField
@@ -221,8 +241,14 @@ const ChatWindow = ({
             onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
             placeholder="Введите сообщение..."
             theme={theme}
+            disabled={!activeChat || !isConnected}
           />
-          <ChatSendButton onClick={sendMessage} theme={theme}>
+          <ChatSendButton
+            onClick={sendMessage}
+            theme={theme}
+            disabled={!activeChat || !isConnected}
+            style={{ opacity: (!activeChat || !isConnected) ? 0.5 : 1 }}
+          >
             <Send size={18} />
           </ChatSendButton>
         </ChatInput>
