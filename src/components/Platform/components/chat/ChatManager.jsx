@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useContext } from 'react';
 import { UserContext } from '../../../../contexts/UserContext';
 import { useSocket } from '../../contexts/SocketContext';
-import { getRooms, getRoomMessages, sendMessage as sendApiMessage } from '../../services/chatService';
+import { getRoomsGeneral, getRooms, getRoomMessages, sendMessage as sendApiMessage } from '../../services/chatService';
 import ChatWindow from './ChatWindow';
 import ChatIconButton from './ChatIcon';
 
@@ -21,7 +21,7 @@ const ChatManager = ({ theme }) => {
   useEffect(() => {
     const fetchRooms = async () => {
       try {
-        const roomsData = await getRooms();
+        const roomsData = await getRoomsGeneral();
         console.log(roomsData)
 
         // Убедимся, что roomsData - это массив

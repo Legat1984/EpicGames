@@ -4,6 +4,22 @@ import axios from 'axios';
 const API_BASE_URL = process.env.REACT_APP_API_URL;
 
 // Получить все комнаты
+export const getRoomsGeneral = async () => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/api/chat/general`, {
+      withCredentials: true,
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Ошибка при получении комнат:', error);
+    throw error;
+  }
+};
+
+// Получить все комнаты
 export const getRooms = async () => {
   try {
     const response = await axios.get(`${API_BASE_URL}/api/chat/rooms`, {
@@ -13,6 +29,7 @@ export const getRooms = async () => {
         'Authorization': `Bearer ${localStorage.getItem('token')}`
       }
     });
+    console.log(response.data)
     return response.data;
   } catch (error) {
     console.error('Ошибка при получении комнат:', error);
