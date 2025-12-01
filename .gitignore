@@ -1,8 +1,42 @@
+```gitignore
+# Dependencies
 node_modules/
+
+# Logs and temp files
+*.log
+*.tmp
+
+# Environment
 .env
 .env.local
-npm-debug.log
+*.env.*
+
+# Editors
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Build outputs
+dist/
+build/
+*.min.js
+*.min.css
+
+# OS generated files
 .DS_Store
-logs/
+Thumbs.db
+
+# Coverage reports
 coverage/
-*.log
+htmlcov/
+*.coverage
+
+# Local configuration
+*.local
+config/local.*
+```

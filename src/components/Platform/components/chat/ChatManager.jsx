@@ -110,7 +110,8 @@ const ChatManager = ({ theme }) => {
 
       // Присоединяемся к комнате при смене активной комнаты
       if (user && activeChat) {
-        socket.emit('joinRoom', { roomId: activeChat, userId: user._id });
+        const token = localStorage.getItem('token');
+        socket.emit('joinRoom', { roomId: activeChat, userId: user._id, token });
       }
 
       return () => {
@@ -119,7 +120,8 @@ const ChatManager = ({ theme }) => {
 
         // Покидаем предыдущую комнату
         if (user && activeChat) {
-          socket.emit('leaveRoom', { roomId: activeChat, userId: user._id });
+          const token = localStorage.getItem('token');
+          socket.emit('leaveRoom', { roomId: activeChat, userId: user._id, token });
         }
       };
     }
@@ -141,11 +143,13 @@ const ChatManager = ({ theme }) => {
   const sendMessage = async () => {
     if (message.trim() && activeChat && user && socket) {
       try {
+        const token = localStorage.getItem('token');
         // Отправляем сообщение через сокет
         socket.emit('sendMessage', {
           roomId: activeChat,
           userId: user._id,
-          text: message.trim()
+          text: message.trim(),
+          token
         });
 
         setMessage('');
