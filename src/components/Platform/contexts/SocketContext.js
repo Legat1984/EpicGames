@@ -21,10 +21,17 @@ export const SocketProvider = ({ children }) => {
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
+    // Получаем токен из localStorage
+    const token = localStorage.getItem('token');
+    
     // Создаем соединение с сервером
     const newSocket = io(SERVER_URL, {
       withCredentials: false,
       transports: ['websocket', 'polling'],
+      // Добавляем токен для аутентификации
+      auth: {
+        token: token
+      },
       // Добавляем таймауты и другие настройки для лучшей стабильности
       timeout: 20000,
       reconnection: true,
