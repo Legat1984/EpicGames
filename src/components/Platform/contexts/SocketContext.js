@@ -6,6 +6,8 @@ const SocketContext = createContext();
 // Подключение к серверу (адрес сервера можно изменить при необходимости)
 const SERVER_URL = process.env.REACT_APP_SERVER_URL;
 
+console.log(SERVER_URL)
+
 export const useSocket = () => {
   const context = useContext(SocketContext);
   if (!context) {
